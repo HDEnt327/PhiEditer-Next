@@ -1,0 +1,7 @@
+{
+  "tick_hook": 552960,
+  "marker_hook": 553019,
+  "key_down_hook": 553061,
+  "key_up_hook": 553100,
+  "sample_movement": 555169
+}
