@@ -1,6 +1,8 @@
-# PhiEditer v0.1.9.2 independent axis easing
+# PhiEditer v0.1.9.2 Modding
 
-This Windows x86 build adds an in-editor shortcut for converting one movement event into linear segments. It uses the existing Cocos2d-x editor, chart data, preview, and PEC writer.
+This Windows x86 build adds an in-editor shortcut for converting one movement event into linear segments. It uses the existing Cocos2d-x editor, chart data, preview, and PEC writer. This serves as an experiment for modding PhiEditer v0.1.9.2 and adding functionality semi-directly within the program (without launching a separate program or using RPE).
+
+Initial version authored by ChatGPT 6.2 Sol.
 
 Version 3 listens to the chart scene’s own Cocos2d keyboard callbacks. Press **Ctrl+Shift+L** or **F8** to open the same dialog.
 
