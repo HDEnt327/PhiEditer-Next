@@ -11,10 +11,7 @@ static double to_beat(uptr image, double seconds) {
     return milli / 1000.0;
 }
 
-const char *sample_movement(uptr image, const Movement *move, double x0, double y0,
-                            int x_easing, int y_easing, int steps_per_beat,
-                            const Tempo *first, const Tempo *end,
-                            Sample *out, int *count) {
+const char *validate_tempo(const Tempo *first, const Tempo *end) {
     if (!first || !end || end <= first || (end - first > 1 && first->beat != 0))
         return "The chart needs a tempo map starting at beat zero.";
     for (const Tempo *tempo = first; tempo != end; ++tempo) {
@@ -23,12 +20,22 @@ const char *sample_movement(uptr image, const Movement *move, double x0, double 
             (tempo != first && tempo->beat < (tempo - 1)->beat))
             return "The chart needs a valid, sorted tempo map.";
     }
+    return 0;
+}
 
-    double start_beat = to_beat(image, move->start);
-    double end_beat = to_beat(image, move->end);
+const char *sample_curve(uptr image, const Curve *curve, enum EventType type,
+                            int x_easing, int y_easing, int steps_per_beat,
+                            const Tempo *first, const Tempo *end,
+                            Sample *out, int *count) {
+    const char *error = validate_tempo(first, end);
+    if (error)
+        return error;
+
+    double start_beat = to_beat(image, curve->start);
+    double end_beat = to_beat(image, curve->end);
     double beat_span = end_beat - start_beat;
     if (!(start_beat < 2e6 && end_beat < 2e6 && beat_span > 0))
-        return "This movement needs a positive duration at PEC precision.";
+        return "This transition needs a positive duration at PEC precision.";
 
     double divisions = beat_span * steps_per_beat;
     if (divisions > MAX_SEGMENTS)
@@ -36,11 +43,11 @@ const char *sample_movement(uptr image, const Movement *move, double x0, double 
     int segments = (int)divisions;
     if (segments + 0.00000001 < divisions)
         ++segments;
-    if (segments < 2)
+    if (segments < 2 && type != ROTATE)
         return "Use more steps per beat to produce at least two segments.";
 
     int written = 0;
-    double previous_time = move->start;
+    double previous_time = curve->start;
     const Tempo *change = first + 1;
     while (change < end && change->beat <= start_beat)
         ++change;
@@ -65,18 +72,22 @@ const char *sample_movement(uptr image, const Movement *move, double x0, double 
         if (written == MAX_SEGMENTS)
             return "Tempo changes would push this edit above 128 segments.";
 
-        double time = last ? move->end : call_scalar(image + REAL_TIME, beat, 0);
-        // The native motion comparator uses a 0.01-second near-equality window.
-        if (!(time - previous_time > 0.01))
+        double time = last ? curve->end : call_scalar(image + REAL_TIME, beat, 0);
+        // Only the native movement comparator has a 10 ms tolerance.
+        if (type == MOVE && !(time - previous_time > 0.01))
             return "Two boundaries are 10 ms apart or closer. Use fewer steps per beat.";
+        if (!(time > previous_time) || beat <= start_beat || (!last && beat >= end_beat))
+            return "The subdivisions collide at PEC's 0.001-beat precision. Use fewer steps.";
         double progress = (beat - start_beat) / beat_span;
         out[written].seconds = time;
-        out[written].x = last ? move->x : x0 + (move->x - x0) *
+        out[written].x = last ? curve->to_x : curve->from_x + (curve->to_x - curve->from_x) *
                         call_scalar(image + EASING, progress, x_easing);
-        out[written].y = last ? move->y : y0 + (move->y - y0) *
-                        call_scalar(image + EASING, progress, y_easing);
+        out[written].y = 0;
+        if (type == MOVE)
+            out[written].y = last ? curve->to_y : curve->from_y + (curve->to_y - curve->from_y) *
+                            call_scalar(image + EASING, progress, y_easing);
         if (!__builtin_isfinite(out[written].x) || !__builtin_isfinite(out[written].y))
-            return "The selected axes produce a non-finite coordinate.";
+            return "The selected easing produces a non-finite value.";
         previous_time = time;
         ++written;
     }

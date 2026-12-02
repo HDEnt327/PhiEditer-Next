@@ -1,7 +1,22 @@
 {
   "tick_hook": 552960,
   "marker_hook": 553019,
-  "key_down_hook": 553061,
-  "key_up_hook": 553100,
-  "sample_movement": 555169
+  "alpha_marker_hook": 553061,
+  "speed_marker_hook": 553103,
+  "alpha_jump_marker_hook": 553145,
+  "rotation_marker_hook": 553187,
+  "position_marker_hook": 553229,
+  "direction_marker_hook": 553272,
+  "key_down_hook": 553315,
+  "key_up_hook": 553354,
+  "sample_curve": 559169,
+  "line_read_hook": 553393,
+  "line_post_read_hook": 553494,
+  "line_save_hook": 553947,
+  "line_select_hook": 553987,
+  "line_prefix_hook": 554024,
+  "scan_line_5": 553565,
+  "scan_line_6": 553656,
+  "scan_line_7": 553750,
+  "scan_line_8": 553847
 }

@@ -14,11 +14,11 @@ SECTIONS
         *(.rodata .rodata.*)
         *(.got .got.*)
     } :executable
-    . = 0x8b000;
+    . = 0x8f000;
     .state (NOLOAD) : {
         *(.bss .bss.*)
     } :writable
     /DISCARD/ : { *(.comment) *(.note*) *(.eh_frame*) *(.data*) }
-    ASSERT(SIZEOF(.payload) <= 0x4000, "Code exceeds its reserved range")
-    ASSERT(SIZEOF(.state) <= 0x1000, "State exceeds its reserved range")
+    ASSERT(SIZEOF(.payload) <= 0x8000, "Code exceeds its reserved range")
+    ASSERT(SIZEOF(.state) <= 0x4000, "State exceeds its reserved range")
 }
