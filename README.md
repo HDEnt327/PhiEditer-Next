@@ -1,6 +1,8 @@
 # PhiEditer v0.1.9.2 event easing and judge lines
 
-Version 10 adds typed beat ranges and temporary range markers to line parenting. It includes the chart-loading fix and Ctrl+digits selection for judge lines 30–49.
+PhiEditer v0.1.9.2 Modding.
+
+Authored by ChatGPT 6.2 Sol (Medium).
 
 ## Manage judge lines
 
