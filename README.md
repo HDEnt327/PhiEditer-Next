@@ -1,4 +1,4 @@
-# PhiEditer v0.1.9.2 event easing and judge lines
+# PhiEditer-Next
 
 PhiEditer v0.1.9.2 Modding.
 
